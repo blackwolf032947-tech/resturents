@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | Dawat Sheraz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      background: var(--muted);
+    }
+
+    .admin-login-wrap {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .login-card {
+      background: white;
+      padding: 3rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .login-card h2 {
+      margin-bottom: 2rem;
+      color: var(--secondary);
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      font-size: 0.9rem;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary);
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 1rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .login-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .admin-dashboard {
+      display: none;
+      padding: 2rem 0;
+    }
+
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3rem;
+    }
+
+    .logout-btn {
+      padding: 0.5rem 1.5rem;
+      background: #eee;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 2rem;
+    }
+
+    .dash-sidebar {
+      background: white;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      height: fit-content;
+    }
+
+    .sidebar-nav button {
+      width: 100%;
+      text-align: left;
+      padding: 1rem;
+      border: none;
+      background: none;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      transition: 0.3s;
+    }
+
+    .sidebar-nav button.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .sidebar-nav button i {
+      margin-right: 0.75rem;
+    }
+
+    .dash-content {
+      background: white;
+      padding: 2rem;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .content-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .add-btn {
+      padding: 0.75rem 1.5rem;
+      background: var(--secondary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .item-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .item-table th {
+      text-align: left;
+      padding: 1rem;
+      background: var(--muted);
+      color: var(--muted-foreground);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    .item-table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .item-img {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .edit-btn {
+      color: #3498db;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .delete-btn {
+      color: #e74c3c;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 2rem;
+    }
+
+    .modal {
+      background: white;
+      padding: 2.5rem;
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 500px;
+      position: relative;
+    }
+
+    .modal h3 {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .modal-actions {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1rem;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      padding: 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    .save-btn {
+      background: var(--primary);
+      color: white;
+    }
+
+    .cancel-btn {
+      background: #eee;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOGIN SECTION -->
+  <div class="admin-login-wrap" id="loginSection">
+    <div class="login-card">
+      <div class="logo" style="justify-content:center; margin-bottom: 2rem;">
+        <div class="logo-icon">🍖</div>
+        <div class="logo-text">
+          <span class="logo-main">Dawat Sheraz</span>
+          <span class="logo-sub">Admin Portal</span>
+        </div>
+      </div>
+      <h2>Login</h2>
+      <form id="loginForm">
+        <div class="input-group">
+          <label>Username</label>
+          <input type="text" value="admin" id="username" required />
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input type="password" value="admin123" id="password" required />
+        </div>
+        <button type="submit" class="login-btn">Sign In</button>
+      </form>
+      <p style="margin-top: 1.5rem; font-size: 0.8rem; color: var(--muted-foreground)">Default: admin / admin123</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD SECTION -->
+  <div class="admin-dashboard" id="dashboardSection">
+    <div class="container">
+      <div class="dash-header">
+        <div class="logo">
+          <div class="logo-icon">🍖</div>
+          <div class="logo-text">
+            <span class="logo-main">Dawat Sheraz</span>
+            <span class="logo-sub">Management Console</span>
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Logout <i class="fas fa-sign-out-alt"></i></button>
+      </div>
+
+      <div class="dash-grid">
+        <aside class="dash-sidebar">
+          <div class="sidebar-nav" id="sidebarNav">
+            <button class="active" data-cat="bbq"><i class="fas fa-fire"></i> BBQ</button>
+            <button data-cat="fastfood"><i class="fas fa-hamburger"></i> Fast Food</button>
+            <button data-cat="juice"><i class="fas fa-glass-whiskey"></i> Juice Corner</button>
+            <button data-cat="icebar"><i class="fas fa-ice-cream"></i> Ice Bar</button>
+          </div>
+        </aside>
+
+        <main class="dash-content">
+          <div class="content-title">
+            <h2 id="currentCategoryTitle">BBQ Menu</h2>
+            <button class="add-btn" id="addItemBtn"><i class="fas fa-plus"></i> Add Item</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="item-table">
+              <thead>
+                <tr>
+                  <th>Image</th>
+                  <th>Name</th>
+                  <th>Price</th>
+                  <th>Popular</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEM MODAL -->
+  <div class="modal-overlay" id="itemModal">
+    <div class="modal">
+      <h3 id="modalTitle">Add New Item</h3>
+      <form id="itemForm">
+        <div class="input-group">
+          <label>Item Name</label>
+          <input type="text" id="itemName" required />
+        </div>
+        <div class="input-group">
+          <label>Image URL (Unsplash)</label>
+          <input type="text" id="itemImg" required />
+        </div>
+        <div class="input-group">
+          <label>Description</label>
+          <input type="text" id="itemDesc" required />
+        </div>
+        <div class="form-grid">
+          <div class="input-group">
+            <label>Old Price</label>
+            <input type="number" id="itemOldPrice" required />
+          </div>
+          <div class="input-group">
+            <label>New Price</label>
+            <input type="number" id="itemNewPrice" required />
+          </div>
+        </div>
+        <div class="input-group" style="display:flex; align-items:center; gap:0.5rem;">
+          <input type="checkbox" id="itemPopular" style="width:auto;" />
+          <label style="margin:0;">Mark as Popular</label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" id="cancelBtn">Cancel</button>
+          <button type="submit" class="save-btn">Save Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Local copy of data for admin
+    const defaultData = {
+      bbq: [
+        { name: "Chicken Tikka", oldPrice: 950, newPrice: 800, img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400&q=80&fit=crop", desc: "Tender marinated chicken grilled to perfection", rating: 4.8, popular: true },
+        { name: "Seekh Kabab", oldPrice: 700, newPrice: 600, img: "https://images.unsplash.com/photo-1603496987351-f84a3ba5ec85?w=400&q=80&fit=crop", desc: "Spiced minced meat kababs on charcoal", rating: 4.7, popular: true },
+        { name: "Malai Boti", oldPrice: 1100, newPrice: 950, img: "https://images.unsplash.com/photo-1610057099431-d73a1c9d2f2f?w=400&q=80&fit=crop", desc: "Creamy marinated chicken boti, melt in mouth", rating: 4.9, popular: true },
+        { name: "Beef Boti", oldPrice: 1200, newPrice: 1050, img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=400&q=80&fit=crop", desc: "Premium beef boti with special spices", rating: 4.6 },
+        { name: "Reshmi Kabab", oldPrice: 800, newPrice: 700, img: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=400&q=80&fit=crop", desc: "Soft silky chicken kabab with herbs", rating: 4.5 },
+        { name: "Chapli Kabab", oldPrice: 500, newPrice: 400, img: "https://images.unsplash.com/photo-1606491956689-2ea866880049?w=400&q=80&fit=crop", desc: "Peshawari style flat kabab with tomatoes", rating: 4.4 },
+        { name: "Chicken Wings", oldPrice: 650, newPrice: 550, img: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=400&q=80&fit=crop", desc: "Smoky grilled wings with BBQ glaze", rating: 4.5 },
+        { name: "Mix BBQ Platter", oldPrice: 2500, newPrice: 2100, img: "https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=400&q=80&fit=crop", desc: "Tikka + Boti + Seekh + Wings combo for 4", rating: 4.9, popular: true },
+        { name: "Lamb Chops", oldPrice: 1800, newPrice: 1500, img: "https://images.unsplash.com/photo-1432139555190-58524dae6a55?w=400&q=80&fit=crop", desc: "Premium lamb chops with mint chutney", rating: 4.8 },
+        { name: "Fish Tikka", oldPrice: 900, newPrice: 750, img: "https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?w=400&q=80&fit=crop", desc: "Fresh fish marinated in desi spices and grilled", rating: 4.3 },
+        { name: "Bihari Kabab", oldPrice: 850, newPrice: 750, img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&q=80&fit=crop", desc: "Thin sliced marinated beef on skewers", rating: 4.6 },
+        { name: "Chicken Sajji", oldPrice: 1600, newPrice: 1400, img: "https://images.unsplash.com/photo-1610057099431-d73a1c9d2f2f?w=400&q=80&fit=crop", desc: "Whole roasted chicken Balochi style", rating: 4.7 }
+      ],
+      fastfood: [
+        { name: "Zinger Burger", oldPrice: 550, newPrice: 450, img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&q=80&fit=crop", desc: "Crispy zinger patty with special sauce", rating: 4.7, popular: true },
+        { name: "Beef Burger", oldPrice: 600, newPrice: 500, img: "https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&q=80&fit=crop", desc: "Juicy beef patty with cheese and veggies", rating: 4.6 },
+        { name: "Club Sandwich", oldPrice: 450, newPrice: 380, img: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400&q=80&fit=crop", desc: "Triple-layer loaded club sandwich", rating: 4.5 },
+        { name: "Chicken Shawarma", oldPrice: 350, newPrice: 280, img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=400&q=80&fit=crop", desc: "Rolled shawarma with garlic sauce", rating: 4.8, popular: true },
+        { name: "Loaded Fries", oldPrice: 400, newPrice: 320, img: "https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&q=80&fit=crop", desc: "Crispy fries loaded with cheese and sauce", rating: 4.4 },
+        { name: "Chicken Nuggets", oldPrice: 350, newPrice: 280, img: "https://images.unsplash.com/photo-1562967914-608f82629710?w=400&q=80&fit=crop", desc: "Golden crispy nuggets with dip", rating: 4.3 },
+        { name: "Pizza (Large)", oldPrice: 1200, newPrice: 999, img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=80&fit=crop", desc: "Loaded large pizza with premium toppings", rating: 4.7, popular: true },
+        { name: "Chicken Roll", oldPrice: 300, newPrice: 250, img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400&q=80&fit=crop", desc: "Spicy chicken roll with fresh veggies", rating: 4.2 },
+        { name: "Hot Wings", oldPrice: 500, newPrice: 420, img: "https://images.unsplash.com/photo-1608039829572-9b1234ef1321?w=400&q=80&fit=crop", desc: "Fiery hot wings with blue cheese dip", rating: 4.6 },
+        { name: "Pasta Alfredo", oldPrice: 550, newPrice: 450, img: "https://images.unsplash.com/photo-1645112411341-6c4fd023714a?w=400&q=80&fit=crop", desc: "Creamy white sauce pasta with chicken", rating: 4.5 },
+        { name: "Broast (Full)", oldPrice: 1100, newPrice: 950, img: "https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=400&q=80&fit=crop", desc: "Full crispy broast chicken with coleslaw", rating: 4.8, popular: true },
+        { name: "French Fries", oldPrice: 250, newPrice: 200, img: "https://images.unsplash.com/photo-1630384060421-cb20aed44e80?w=400&q=80&fit=crop", desc: "Classic golden crispy french fries", rating: 4.1 }
+      ],
+      juice: [
+        { name: "Fresh Orange Juice", oldPrice: 250, newPrice: 200, img: "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=400&q=80&fit=crop", desc: "100% fresh squeezed orange juice", rating: 4.8, popular: true },
+        { name: "Mango Shake", oldPrice: 300, newPrice: 250, img: "https://images.unsplash.com/photo-1546173159-315724a31696?w=400&q=80&fit=crop", desc: "Thick creamy mango milkshake", rating: 4.9, popular: true },
+        { name: "Strawberry Smoothie", oldPrice: 350, newPrice: 280, img: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=400&q=80&fit=crop", desc: "Fresh strawberry blended smoothie", rating: 4.7 },
+        { name: "Banana Shake", oldPrice: 250, newPrice: 200, img: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&q=80&fit=crop", desc: "Rich creamy banana milkshake", rating: 4.5 },
+        { name: "Watermelon Juice", oldPrice: 200, newPrice: 150, img: "https://images.unsplash.com/photo-1499638673689-79a0b5115d87?w=400&q=80&fit=crop", desc: "Refreshing watermelon juice", rating: 4.6 },
+        { name: "Pomegranate Juice", oldPrice: 350, newPrice: 300, img: "https://images.unsplash.com/photo-1603569283847-aa295f0d016a?w=400&q=80&fit=crop", desc: "Fresh anaar juice full of antioxidants", rating: 4.7 },
+        { name: "Sugarcane Juice", oldPrice: 150, newPrice: 120, img: "https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=400&q=80&fit=crop", desc: "Fresh gannay ka ras with lemon", rating: 4.4 },
+        { name: "Mixed Fruit Juice", oldPrice: 300, newPrice: 250, img: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&q=80&fit=crop", desc: "Blend of seasonal fresh fruits", rating: 4.6 },
+        { name: "Mint Lemonade", oldPrice: 200, newPrice: 160, img: "https://images.unsplash.com/photo-1556881286-fc6915169721?w=400&q=80&fit=crop", desc: "Cool minty lemon refresher", rating: 4.5, popular: true },
+        { name: "Pineapple Juice", oldPrice: 280, newPrice: 220, img: "https://images.unsplash.com/photo-1587015990127-424b954b3257?w=400&q=80&fit=crop", desc: "Tropical pineapple freshly juiced", rating: 4.4 }
+      ],
+      icebar: [
+        { name: "Chocolate Sundae", oldPrice: 400, newPrice: 320, img: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400&q=80&fit=crop", desc: "Rich chocolate ice cream sundae", rating: 4.8, popular: true },
+        { name: "Mango Ice Cream", oldPrice: 250, newPrice: 200, img: "https://images.unsplash.com/photo-1501443762994-82bd5dace89a?w=400&q=80&fit=crop", desc: "Creamy real mango ice cream", rating: 4.7 },
+        { name: "Vanilla Scoop", oldPrice: 200, newPrice: 150, img: "https://images.unsplash.com/photo-1570197571499-166b36435e9f?w=400&q=80&fit=crop", desc: "Classic vanilla bean ice cream", rating: 4.5 },
+        { name: "Falooda Special", oldPrice: 450, newPrice: 380, img: "https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400&q=80&fit=crop", desc: "Royal falooda with ice cream and vermicelli", rating: 4.9, popular: true },
+        { name: "Strawberry Cone", oldPrice: 200, newPrice: 160, img: "https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=400&q=80&fit=crop", desc: "Fresh strawberry ice cream cone", rating: 4.6 },
+        { name: "Banana Split", oldPrice: 500, newPrice: 420, img: "https://images.unsplash.com/photo-1432457990754-c8b5f21da980?w=400&q=80&fit=crop", desc: "Classic banana split with 3 scoops", rating: 4.7 },
+        { name: "Oreo Shake", oldPrice: 350, newPrice: 300, img: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&q=80&fit=crop", desc: "Thick Oreo cookie milkshake", rating: 4.8, popular: true },
+        { name: "Kulfi Special", oldPrice: 200, newPrice: 150, img: "https://images.unsplash.com/photo-1567206563064-6f60f40a2b57?w=400&q=80&fit=crop", desc: "Traditional desi malai kulfi", rating: 4.6 },
+        { name: "Ice Cream Cake", oldPrice: 1200, newPrice: 999, img: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=400&q=80&fit=crop", desc: "Premium ice cream cake (serves 6)", rating: 4.9 },
+        { name: "Cotton Candy Ice", oldPrice: 250, newPrice: 200, img: "https://images.unsplash.com/photo-1558326567-98ae2405596b?w=400&q=80&fit=crop", desc: "Fun cotton candy flavored ice cream", rating: 4.3 }
+      ]
+    };
+
+    let currentCat = 'bbq';
+    let editIndex = -1;
+
+    // Login logic
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const u = document.getElementById('username').value;
+      const p = document.getElementById('password').value;
+      if (u === 'admin' && p === 'admin123') {
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('dashboardSection').style.display = 'block';
+        initAdmin();
+      } else {
+        alert('Invalid credentials');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      location.reload();
+    });
+
+    // Sidebar navigation
+    document.getElementById('sidebarNav').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('.sidebar-nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentCat = btn.dataset.cat;
+      document.getElementById('currentCategoryTitle').textContent = btn.textContent.trim() + ' Menu';
+      renderAdminTable();
+    });
+
+    function initAdmin() {
+      // Ensure localStorage is populated if empty
+      ['bbq', 'fastfood', 'juice', 'icebar'].forEach(cat => {
+        if (!localStorage.getItem('menu_' + cat)) {
+          localStorage.setItem('menu_' + cat, JSON.stringify(defaultData[cat] || []));
+        }
+      });
+      renderAdminTable();
+    }
+
+    function renderAdminTable() {
+      const items = JSON.parse(localStorage.getItem('menu_' + currentCat)) || [];
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = items.map((item, index) => `
+        <tr>
+          <td><img src="${item.img}" class="item-img" /></td>
+          <td><strong>${item.name}</strong></td>
+          <td>Rs. ${item.newPrice}</td>
+          <td>${item.popular ? '<i class="fas fa-check-circle" style="color:var(--primary)"></i>' : '-'}</td>
+          <td class="action-btns">
+            <button class="edit-btn" onclick="editItem(${index})"><i class="fas fa-edit"></i></button>
+            <button class="delete-btn" onclick="deleteItem(${index})"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Add/Edit Item
+    const modal = document.getElementById('itemModal');
+    document.getElementById('addItemBtn').addEventListener('click', () => {
+      editIndex = -1;
+      document.getElementById('modalTitle').textContent = 'Add New Item';
+      document.getElementById('itemForm').reset();
+      modal.style.display = 'flex';
+    });
+
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      modal.style.display = 'none';
+    });
+
+    document.getElementById('itemForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const items = JSON.parse(localStorage.getItem('menu_' + currentCat)) || [];
+      const newItem = {
+        name: document.getElementById('itemName').value,
+        img: document.getElementById('itemImg').value,
+        desc: document.getElementById('itemDesc').value,
+        oldPrice: parseInt(document.getElementById('itemOldPrice').value),
+        newPrice: parseInt(document.getElementById('itemNewPrice').value),
+        popular: document.getElementById('itemPopular').checked,
+        rating: 4.5
+      };
+
+      if (editIndex > -1) {
+        items[editIndex] = newItem;
+      } else {
+        items.push(newItem);
+      }
+
+      localStorage.setItem('menu_' + currentCat, JSON.stringify(items));
+      modal.style.display = 'none';
+      renderAdminTable();
+    });
+
+    window.editItem = (index) => {
+      editIndex = index;
+      const items = JSON.parse(localStorage.getItem('menu_' + currentCat));
+      const item = items[index];
+      document.getElementById('modalTitle').textContent = 'Edit Item';
+      document.getElementById('itemName').value = item.name;
+      document.getElementById('itemImg').value = item.img;
+      document.getElementById('itemDesc').value = item.desc;
+      document.getElementById('itemOldPrice').value = item.oldPrice;
+      document.getElementById('itemNewPrice').value = item.newPrice;
+      document.getElementById('itemPopular').checked = item.popular;
+      modal.style.display = 'flex';
+    };
+
+    window.deleteItem = (index) => {
+      if (confirm('Are you sure you want to delete this item?')) {
+        const items = JSON.parse(localStorage.getItem('menu_' + currentCat));
+        items.splice(index, 1);
+        localStorage.setItem('menu_' + currentCat, JSON.stringify(items));
+        renderAdminTable();
+      }
+    };
+  </script>
+</body>
+
+</html>
